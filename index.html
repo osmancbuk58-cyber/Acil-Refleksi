@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="description" content="Pediatrik acil refleks aracı">
+<title>Acil · Cep</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg-elev: #161b22;
+    --bg-elev-2: #1c232c;
+    --border: #2a3038;
+    --border-strong: #3a424c;
+    --text: #e6edf3;
+    --text-mute: #8b949e;
+    --text-dim: #6e7681;
+    --accent: #7ee2c1;
+    --accent-dim: #4d9b86;
+    --warn: #d4a574;
+    --crit: #e06c75;
+    --info: #79c0ff;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--sans); background: var(--bg);
+    color: var(--text); line-height: 1.5;
+    min-height: 100vh; padding-bottom: env(safe-area-inset-bottom);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border); background: var(--bg);
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .header-inner { max-width: 880px; margin: 0 auto; padding: 12px 16px 0; }
+
+  .brand {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 10px; margin-bottom: 10px;
+  }
+  .brand-left { display: flex; align-items: baseline; gap: 10px; }
+  .brand-mark {
+    font-family: var(--mono); font-weight: 700; font-size: 17px;
+    color: var(--crit); letter-spacing: -0.02em;
+  }
+  .brand-mark::before { content: '▍'; margin-right: 6px; color: var(--crit); }
+  .brand-sub {
+    font-family: var(--mono); font-size: 11px; color: var(--text-dim);
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .btn-reset {
+    background: none; border: 1px solid var(--border); color: var(--text-mute);
+    font-family: var(--mono); font-size: 11px; padding: 5px 10px;
+    border-radius: 5px; cursor: pointer; letter-spacing: 0.04em;
+  }
+  .btn-reset:hover { border-color: var(--accent-dim); color: var(--accent); }
+
+  .kg-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; margin-bottom: 10px;
+  }
+  .kg-bar label {
+    font-family: var(--mono); font-size: 11px; color: var(--text-mute);
+    letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap;
+  }
+  .kg-bar input {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--accent); padding: 6px 10px; border-radius: 5px;
+    font-family: var(--mono); font-size: 14px; font-weight: 600;
+    width: 80px; -webkit-appearance: none; appearance: none;
+  }
+  .kg-bar input:focus { outline: none; border-color: var(--accent-dim); }
+  .kg-bar .u { font-family: var(--mono); font-size: 11px; color: var(--text-dim); }
+
+  .tabs {
+    display: flex; gap: 0; overflow-x: auto; scrollbar-width: none;
+    margin: 0 -16px; padding: 0 16px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    background: none; border: none; color: var(--text-mute);
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    padding: 10px 12px; cursor: pointer; border-bottom: 2px solid transparent;
+    white-space: nowrap; letter-spacing: 0.02em;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--crit); border-bottom-color: var(--crit); }
+
+  main { max-width: 880px; margin: 0 auto; padding: 16px 16px 80px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fade 0.15s ease-out; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 12px;
+  }
+
+  .card-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: 12px; gap: 12px;
+  }
+
+  .card-title {
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    color: var(--text); letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .card-tag {
+    font-family: var(--mono); font-size: 10px; color: var(--text-dim);
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  /* "Hemen Yap" kartı - kırmızı vurgulu */
+  .now-card {
+    background: rgba(224, 108, 117, 0.06);
+    border: 1px solid rgba(224, 108, 117, 0.35);
+  }
+  .now-card .card-title {
+    color: var(--crit);
+  }
+  .now-card .card-title::before {
+    content: '◉ '; color: var(--crit);
+  }
+
+  .now-list {
+    list-style: none; counter-reset: step;
+    padding: 0;
+  }
+  .now-list li {
+    counter-increment: step;
+    padding: 9px 0 9px 32px;
+    position: relative;
+    font-size: 13.5px; color: var(--text);
+    line-height: 1.5;
+    border-bottom: 1px dashed rgba(224, 108, 117, 0.15);
+  }
+  .now-list li:last-child { border-bottom: none; }
+  .now-list li::before {
+    content: counter(step);
+    position: absolute; left: 0; top: 9px;
+    width: 22px; height: 22px;
+    background: rgba(224, 108, 117, 0.15);
+    color: var(--crit);
+    border-radius: 50%;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .now-list li strong { color: var(--crit); font-weight: 600; }
+  .now-list li .num { font-family: var(--mono); color: var(--accent); font-weight: 600; }
+
+  /* Sub-section başlığı (zaman çizgisi vb.) */
+  .sub-head {
+    font-family: var(--mono); font-size: 11px; font-weight: 600;
+    color: var(--accent); letter-spacing: 0.05em; text-transform: uppercase;
+    margin: 14px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sub-head:first-child { margin-top: 0; }
+
+  /* Doz satırı (klinik kart) */
+  .dose-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 8px 0; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dose-row:last-child { border-bottom: none; }
+
+  .dose-name {
+    font-size: 13px; color: var(--text); font-weight: 500;
+  }
+  .dose-name .meta {
+    display: block;
+    font-family: var(--mono); font-size: 10.5px;
+    color: var(--text-dim); font-weight: 400;
+    margin-top: 2px;
+  }
+  .dose-val {
+    font-family: var(--mono); font-size: 16px;
+    font-weight: 600; color: var(--accent);
+    text-align: right; white-space: nowrap;
+  }
+  .dose-val.mute { color: var(--text-mute); font-size: 13px; }
+  .dose-val.warn { color: var(--warn); }
+  .dose-val.crit { color: var(--crit); }
+  .dose-val .sub {
+    display: block;
+    font-size: 10.5px; color: var(--text-dim);
+    font-weight: 400; margin-top: 2px;
+  }
+
+  .note {
+    font-size: 12.5px; color: var(--text-mute);
+    line-height: 1.6; margin: 8px 0;
+  }
+  .note strong { color: var(--text); }
+  .note .num { font-family: var(--mono); color: var(--accent); font-weight: 600; }
+
+  .alert {
+    padding: 10px 12px; border-radius: 6px;
+    font-size: 12.5px; line-height: 1.55;
+    margin: 10px 0;
+  }
+  .alert.warn {
+    background: rgba(212, 165, 116, 0.08);
+    border-left: 3px solid var(--warn);
+    color: var(--warn);
+  }
+  .alert.crit {
+    background: rgba(224, 108, 117, 0.08);
+    border-left: 3px solid var(--crit);
+    color: var(--crit);
+  }
+  .alert.info {
+    background: rgba(121, 192, 255, 0.08);
+    border-left: 3px solid var(--info);
+    color: var(--info);
+  }
+  .alert strong { color: var(--text); }
+
+  /* zaman ribbonu */
+  .ribbon {
+    display: inline-block; padding: 3px 9px; border-radius: 4px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .ribbon.t1 { background: rgba(126, 226, 193, 0.15); color: var(--accent); }
+  .ribbon.t2 { background: rgba(121, 192, 255, 0.15); color: var(--info); }
+  .ribbon.t3 { background: rgba(212, 165, 116, 0.15); color: var(--warn); }
+  .ribbon.t4 { background: rgba(224, 108, 117, 0.15); color: var(--crit); }
+
+  .seg {
+    display: flex; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px; margin-bottom: 12px;
+  }
+  .seg-btn {
+    flex: 1; background: none; border: none; color: var(--text-mute);
+    font-family: var(--mono); font-size: 11.5px; font-weight: 500;
+    padding: 7px 6px; border-radius: 4px; cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    letter-spacing: 0.02em; white-space: nowrap;
+  }
+  .seg-btn.active { background: var(--bg-elev-2); color: var(--accent); }
+
+  .small-note {
+    font-family: var(--mono); font-size: 10.5px; color: var(--text-dim);
+    margin-top: 8px; line-height: 1.5;
+  }
+
+  input[type=number] {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 11px; border-radius: 5px;
+    font-family: var(--mono); font-size: 14px;
+    -webkit-appearance: none; appearance: none;
+  }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  .no-kg {
+    text-align: center; padding: 16px;
+    background: rgba(212, 165, 116, 0.08);
+    border: 1px dashed rgba(212, 165, 116, 0.3);
+    border-radius: 8px; color: var(--warn);
+    font-family: var(--mono); font-size: 12.5px;
+    margin-bottom: 14px;
+  }
+
+  .foot {
+    text-align: center; padding: 24px 16px;
+    font-family: var(--mono); font-size: 10.5px;
+    color: var(--text-dim); letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-left">
+        <span class="brand-mark">acil · cep</span>
+        <span class="brand-sub">pediatrik refleks</span>
+      </div>
+      <button class="btn-reset" onclick="resetAll()">Sıfırla</button>
+    </div>
+    <div class="kg-bar">
+      <label>Hasta</label>
+      <input type="number" id="kg" placeholder="0" step="any" inputmode="decimal">
+      <span class="u">kg</span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-tab="arrest">Arrest</button>
+      <button class="tab" data-tab="anaf">Anafilaksi</button>
+      <button class="tab" data-tab="status">Status</button>
+      <button class="tab" data-tab="sepsis">Sepsis</button>
+      <button class="tab" data-tab="nrp">NRP</button>
+      <button class="tab" data-tab="svt">SVT</button>
+      <button class="tab" data-tab="hk">HiperK</button>
+      <button class="tab" data-tab="hg">HipoGlu</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <div class="no-kg" id="no-kg">Önce hasta kilosunu gir — dozlar otomatik hesaplanır.</div>
+
+  <!-- ========== 1. ARREST ========== -->
+  <section class="panel active" id="panel-arrest">
+
+    <div class="card now-card">
+      <div class="card-head">
+        <div class="card-title">Hemen Yap</div>
+        <span class="card-tag">PALS</span>
+      </div>
+      <ol class="now-list">
+        <li><strong>CPR başla</strong> · 100–120/dk · derinlik göğüs çapının 1/3'ü · tek kurtarıcı 30:2 · iki kurtarıcı <strong>15:2</strong></li>
+        <li><strong>O2 + maske ventilasyon</strong> · 10–12/dk (intübeyse) veya 20–30/dk (infant)</li>
+        <li><strong>Defibrilatör/monitör</strong> getir · ritim değerlendir</li>
+        <li><strong>IV/IO yol aç</strong> · 90 saniyede IV olmazsa <strong>IO</strong>'ya geç (proksimal tibia)</li>
+        <li>Ritim şoklanabilir mi? <strong>VF/nVT → şok</strong>. Asistoli/PEA → adrenalin + CPR</li>
+        <li><strong>Adrenalin her 3–5 dk</strong> · şoklanabilirsa 2. şok sonrası başla</li>
+        <li>2 dakika CPR sonrası ritim/nabız kontrolü</li>
+        <li><strong>4H 4T</strong> reversible nedenleri tara</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Dozlar</div>
+        <span class="card-tag">Resüsitasyon</span>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Adrenalin IV/IO
+          <span class="meta">0.01 mg/kg = 0.1 mL/kg (1:10000) · max 1 mg</span>
+        </div>
+        <div class="dose-val" id="ar-adr-iv">— <span class="sub">— mL</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Adrenalin ETT
+          <span class="meta">0.1 mg/kg = 0.1 mL/kg (1:1000) · IV yok ise</span>
+        </div>
+        <div class="dose-val mute" id="ar-adr-ett">— <span class="sub">— mL</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Amiodaron
+          <span class="meta">VF/nVT refrakter · 5 mg/kg IV bolus · max 300 mg · 3 doza kadar</span>
+        </div>
+        <div class="dose-val" id="ar-amio">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Lidokain
+          <span class="meta">Amiodaron alternatifi · 1 mg/kg IV bolus · max 100 mg</span>
+        </div>
+        <div class="dose-val mute" id="ar-lido">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Magnezyum
+          <span class="meta">Torsade veya hipoMg · 25–50 mg/kg IV · max 2 g</span>
+        </div>
+        <div class="dose-val mute" id="ar-mg">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Atropin
+          <span class="meta">Vagal bradikardi · 0.02 mg/kg · min 0.1 mg · max 0.5 mg</span>
+        </div>
+        <div class="dose-val mute" id="ar-atro">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="sub-head">Elektrik</div>
+
+      <div class="dose-row">
+        <div class="dose-name">Defibrilasyon
+          <span class="meta">VF/nVT · 2 → 4 → 4–10 J/kg (max yetişkin dozu)</span>
+        </div>
+        <div class="dose-val" id="ar-defib">— <span class="sub">J ilk şok</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Senkronize kardiyoversiyon
+          <span class="meta">Stabil olmayan SVT/VT · 0.5–1 → 2 J/kg</span>
+        </div>
+        <div class="dose-val mute" id="ar-cvers">— <span class="sub">J ilk şok</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">4H 4T — Reversible Nedenler</div>
+      </div>
+      <div class="note">
+        <strong>4H:</strong> Hipoksi · Hipovolemi · Hipo/Hiperkalemi (& diğer metabolik) · Hipotermi<br>
+        <strong>4T:</strong> Tansiyon pnömotoraks · Tamponad · Toksin · Tromboembolizm
+      </div>
+      <div class="alert info">
+        <strong>ROSC sonrası:</strong> normoksi (SpO2 94–99), normokapni, normotansiyon, glukoz kontrol, sıcaklık 36–37.5°C (hipoterapi <strong>hipoksik-iskemik beyin hasarında</strong> seçilmiş vakada). 12-lead EKG.
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 2. ANAFİLAKSİ ========== -->
+  <section class="panel" id="panel-anaf">
+
+    <div class="card now-card">
+      <div class="card-head">
+        <div class="card-title">Hemen Yap</div>
+        <span class="card-tag">Adrenalin önce</span>
+      </div>
+      <ol class="now-list">
+        <li><strong>ADRENALİN IM</strong> · uyluk anterolateral · <strong>0.01 mg/kg (1:1000)</strong> · max 0.5 mg</li>
+        <li><strong>Yan yatır</strong> (havayolu varsa) veya supin pozisyon · ayakları kaldır</li>
+        <li><strong>O2</strong> yüksek akım · havayolu değerlendir</li>
+        <li><strong>IV/IO</strong> büyük damar · sıvı bolus <strong>20 mL/kg</strong> kristaloid</li>
+        <li><strong>Monitör</strong> · vital her 5 dk</li>
+        <li>5–15 dk içinde düzelmezse <strong>adrenalin tekrar</strong> (3 doza kadar)</li>
+        <li>Refrakter ise <strong>IV adrenalin infüzyon</strong></li>
+        <li>Yan tedaviler (H1, H2, steroid, salbutamol) — adrenalin yerine değil, sonrasında</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Dozlar</div>
+      </div>
+
+      <div class="sub-head">Birincil — Adrenalin</div>
+
+      <div class="dose-row">
+        <div class="dose-name">Adrenalin IM (1:1000)
+          <span class="meta">0.01 mg/kg = 0.01 mL/kg · max 0.5 mg · 5–15 dk tekrar</span>
+        </div>
+        <div class="dose-val" id="an-adr-im">— <span class="sub">— mL ampul</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Auto-enjektör eşik
+          <span class="meta">&lt;25 kg → 0.15 mg (Junior) · ≥25 kg → 0.3 mg</span>
+        </div>
+        <div class="dose-val mute" id="an-auto">—</div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Adrenalin IV infüzyon
+          <span class="meta">Refrakter · 0.1–1 mcg/kg/dk</span>
+        </div>
+        <div class="dose-val mute" id="an-adr-inf">— <span class="sub">mcg/dk başlangıç</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Sıvı bolus
+          <span class="meta">İzotonik · 20 mL/kg · tekrar gerekebilir</span>
+        </div>
+        <div class="dose-val" id="an-sivi">— <span class="sub">mL</span></div>
+      </div>
+
+      <div class="sub-head">Yan Tedaviler</div>
+
+      <div class="dose-row">
+        <div class="dose-name">H1 — Feniramin (Avil)
+          <span class="meta">0.5 mg/kg IV · max 45 mg</span>
+        </div>
+        <div class="dose-val mute" id="an-h1f">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">H1 — Difenhidramin
+          <span class="meta">1 mg/kg IV · max 50 mg</span>
+        </div>
+        <div class="dose-val mute" id="an-h1d">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">H2 — Ranitidin
+          <span class="meta">1 mg/kg IV · max 50 mg</span>
+        </div>
+        <div class="dose-val mute" id="an-h2">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Metilprednizolon
+          <span class="meta">1–2 mg/kg IV · max 125 mg · biphazik önlemi</span>
+        </div>
+        <div class="dose-val mute" id="an-st">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Salbutamol nebül
+          <span class="meta">Bronkospazm · &lt;6 yaş 2.5 mg · ≥6 yaş 5 mg</span>
+        </div>
+        <div class="dose-val mute" id="an-sal">—</div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Glukagon
+          <span class="meta">β-bloker altında refrakter · 0.02–0.03 mg/kg IV · max 1 mg</span>
+        </div>
+        <div class="dose-val mute" id="an-gluk">— <span class="sub">mg</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">İzlem & Taburculuk</div>
+      </div>
+      <div class="alert warn">
+        <strong>Bifazik reaksiyon</strong> %5–30 · 1–72 saat içinde (genelde 4–8 saat). Hafif ise <strong>4–6 saat izlem</strong>, ağır/refrakter ise <strong>≥24 saat</strong>.
+      </div>
+      <div class="note">
+        <strong>Taburculuk seti:</strong> adrenalin oto-enjektör reçetesi (2 adet) + kullanım eğitimi · 3 günlük H1 ± steroid · alerji kliniği randevusu · acil planı yazılı.
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 3. STATUS ========== -->
+  <section class="panel" id="panel-status">
+
+    <div class="card now-card">
+      <div class="card-head">
+        <div class="card-title">Hemen Yap</div>
+        <span class="card-tag">Zamanı tut</span>
+      </div>
+      <ol class="now-list">
+        <li><strong>Havayolu güvenliği</strong> · yan yatır · aspirasyon · O2</li>
+        <li><strong>IV/IO yol</strong> · parmak ucu glukoz</li>
+        <li><strong>Monitör</strong> · saat tut, nöbet süresini kayıt et</li>
+        <li><strong>0–5 dk:</strong> 1. benzodiazepin</li>
+        <li><strong>5–10 dk:</strong> 2. benzodiazepin dozu</li>
+        <li><strong>10–20 dk:</strong> ikinci ajan (levetirasetam / fosfenitoin / valproat)</li>
+        <li><strong>20–40 dk:</strong> hâlâ devam → entübasyon + infüzyon (refrakter)</li>
+        <li>Hipoglisemi varsa <strong>D10 2 mL/kg</strong> · elektrolit · ateş kontrol · MRI/EEG planı</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">0–5 Dakika</div>
+        <span class="card-tag"><span class="ribbon t1">1. ajan</span></span>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Midazolam IM
+          <span class="meta">0.2 mg/kg · max 10 mg · IV yok ise hızlı</span>
+        </div>
+        <div class="dose-val" id="st-mid-im">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Midazolam IV/IO
+          <span class="meta">0.1 mg/kg · max 5 mg</span>
+        </div>
+        <div class="dose-val" id="st-mid-iv">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Midazolam buccal/IN
+          <span class="meta">0.2 mg/kg · IV yok ve IM zor ise</span>
+        </div>
+        <div class="dose-val mute" id="st-mid-bn">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Diazepam IV
+          <span class="meta">0.2 mg/kg · max 10 mg</span>
+        </div>
+        <div class="dose-val mute" id="st-diaz-iv">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Diazepam rektal
+          <span class="meta">0.5 mg/kg · max 20 mg · IV yok</span>
+        </div>
+        <div class="dose-val mute" id="st-diaz-r">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Lorazepam IV
+          <span class="meta">0.1 mg/kg · max 4 mg</span>
+        </div>
+        <div class="dose-val mute" id="st-lor">— <span class="sub">mg</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">10–20 Dakika</div>
+        <span class="card-tag"><span class="ribbon t2">2. ajan</span></span>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Levetirasetam
+          <span class="meta">60 mg/kg IV · max 4.5 g · 15 dk infüzyon · birinci tercih</span>
+        </div>
+        <div class="dose-val" id="st-lev">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Fosfenitoin
+          <span class="meta">20 mg PE/kg IV · max 1500 mg PE · 3 mg/kg/dk · kardiyak monitör</span>
+        </div>
+        <div class="dose-val mute" id="st-fos">— <span class="sub">mg PE</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Valproat
+          <span class="meta">40 mg/kg IV · max 3 g · 10 mg/kg/dk · hepatik dikkat</span>
+        </div>
+        <div class="dose-val mute" id="st-val">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Fenobarbital
+          <span class="meta">20 mg/kg IV · max 1 g · yenidoğanda tercih · solunum dikkat</span>
+        </div>
+        <div class="dose-val mute" id="st-fen">— <span class="sub">mg</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Refrakter (&gt;20 dk)</div>
+        <span class="card-tag"><span class="ribbon t4">infüzyon</span></span>
+      </div>
+
+      <div class="alert crit">
+        <strong>Entübasyon hazırlığı.</strong> Refrakter status = 2 ajana cevapsız. Anestezi/yoğun bakım + EEG monitör hedefli.
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Midazolam yükleme
+          <span class="meta">0.2 mg/kg IV bolus</span>
+        </div>
+        <div class="dose-val" id="st-mid-load">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Midazolam infüzyon
+          <span class="meta">0.05–2 mg/kg/sa · 5 dk arayla 0.05 artır</span>
+        </div>
+        <div class="dose-val mute" id="st-mid-inf">— <span class="sub">başlangıç mg/sa</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Tiyopental
+          <span class="meta">3–5 mg/kg IV bolus → 1–5 mg/kg/sa infüzyon</span>
+        </div>
+        <div class="dose-val mute" id="st-thio">— <span class="sub">mg yükleme</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Ketamin
+          <span class="meta">1–2 mg/kg yükleme → 1–4 mg/kg/sa</span>
+        </div>
+        <div class="dose-val mute" id="st-ket">— <span class="sub">mg yükleme</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 4. SEPSİS ========== -->
+  <section class="panel" id="panel-sepsis">
+
+    <div class="card now-card">
+      <div class="card-head">
+        <div class="card-title">Hemen Yap — İlk Saat</div>
+        <span class="card-tag">Bundle</span>
+      </div>
+      <ol class="now-list">
+        <li><strong>Tanı şüphesi → saat başlat</strong> · O2, monitör</li>
+        <li><strong>IV/IO yol</strong> · 90 sn kuralı</li>
+        <li><strong>Kültür al</strong> (kan + odak) · ama antibiyotiği geciktirme</li>
+        <li><strong>Antibiyotik ≤ 1 saat</strong> · ampirik, geniş spektrum</li>
+        <li><strong>Sıvı bolus 10–20 mL/kg</strong> · 5–10 dk · tekrar değerlendir</li>
+        <li>Hipoglisemi tara, glukoz düzelt · elektrolit · laktat</li>
+        <li>40–60 mL/kg sonrası persiste şok → <strong>inotrop</strong></li>
+        <li>Refrakter şok → <strong>stress doz steroid</strong></li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Sıvı & Hemodinami</div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Sıvı bolus
+          <span class="meta">İzotonik (RL/dengeli tercih) · 10–20 mL/kg · 5–10 dk</span>
+        </div>
+        <div class="dose-val" id="se-bolus">— <span class="sub">mL (10 mL/kg)</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Maks bolus
+          <span class="meta">40–60 mL/kg sonrası inotrop · akciğer ödemi izle</span>
+        </div>
+        <div class="dose-val mute" id="se-maxbolus">— <span class="sub">mL toplam</span></div>
+      </div>
+
+      <div class="sub-head">İnotrop (40–60 mL/kg sonrası)</div>
+
+      <div class="dose-row">
+        <div class="dose-name">Adrenalin
+          <span class="meta">Soğuk şok · 0.05–0.3 mcg/kg/dk başla</span>
+        </div>
+        <div class="dose-val" id="se-adr">— <span class="sub">mcg/dk başlangıç</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Noradrenalin
+          <span class="meta">Sıcak şok · 0.05–1 mcg/kg/dk</span>
+        </div>
+        <div class="dose-val mute" id="se-nora">— <span class="sub">mcg/dk başlangıç</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Hidrokortizon
+          <span class="meta">Refrakter şok · 2 mg/kg IV bolus → 1 mg/kg q6h</span>
+        </div>
+        <div class="dose-val mute" id="se-hct">— <span class="sub">mg bolus</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Ampirik Antibiyotik</div>
+        <span class="card-tag">Yaş × odak</span>
+      </div>
+
+      <div class="alert info">
+        <strong>0–28 gün:</strong> ampisilin <span class="num">50 mg/kg q6h</span> + sefotaksim <span class="num">50 mg/kg q6h</span> (± asiklovir HSV şüphesi 20 mg/kg q8h)<br><br>
+        <strong>1–3 ay:</strong> ampisilin + seftriakson <span class="num">100 mg/kg q24h</span> (menenjit dozu) · ya da seftriakson + vankomisin<br><br>
+        <strong>&gt;3 ay:</strong> seftriakson <span class="num">100 mg/kg q24h</span> (menenjit 100, sepsis 75) ± vankomisin <span class="num">15 mg/kg q6h</span> (menenjit / dirençli pnömokok şüphesi)<br><br>
+        <strong>İmmün baskılı / nozokomial / MDR riski:</strong> meropenem <span class="num">40 mg/kg q8h</span> ± vankomisin ± aminoglikozid
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Seftriakson
+          <span class="meta">100 mg/kg/gün · menenjit dozu · max 4 g/gün</span>
+        </div>
+        <div class="dose-val" id="se-cefta">— <span class="sub">mg/gün</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Vankomisin
+          <span class="meta">15 mg/kg q6h · trough 15–20</span>
+        </div>
+        <div class="dose-val mute" id="se-vanc">— <span class="sub">mg/doz</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Meropenem
+          <span class="meta">40 mg/kg q8h · menenjitte aynı doz</span>
+        </div>
+        <div class="dose-val mute" id="se-mero">— <span class="sub">mg/doz</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Asiklovir
+          <span class="meta">YD HSV şüphesi · 20 mg/kg q8h</span>
+        </div>
+        <div class="dose-val mute" id="se-acy">— <span class="sub">mg/doz</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Hedefler</div>
+      </div>
+      <div class="note">
+        Kapiller dolum &lt; 2 sn · idrar çıkışı &gt; 1 mL/kg/sa · MAP yaşa göre · mental durum · <strong>laktat clearance</strong> ilk 6 saatte · ScvO2 &gt; 70%.
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 5. NRP ========== -->
+  <section class="panel" id="panel-nrp">
+
+    <div class="card now-card">
+      <div class="card-head">
+        <div class="card-title">Hemen Yap — NRP 9. Edisyon</div>
+      </div>
+      <ol class="now-list">
+        <li>Doğumda 3 soru: <strong>Term?</strong> · <strong>İyi tonus?</strong> · <strong>Soluyor/ağlıyor?</strong></li>
+        <li>Hepsi <strong>EVET</strong> → anne yanı, kurula, sıcak tut</li>
+        <li>Herhangi biri <strong>HAYIR</strong> → ısıtıcı altına · pozisyon (omuz altına bez) · ağız-burun temizle · kurula · uyar</li>
+        <li><strong>30 sn</strong> içinde: HR, solunum değerlendir</li>
+        <li>HR &lt; 100 veya apne/gasping → <strong>PPV başla</strong> (40–60/dk, %21 O2 term, %30 preterm)</li>
+        <li>HR &lt; 60 (30 sn PPV sonrası) → <strong>kompresyon başla</strong> (3:1, %100 O2, ETT)</li>
+        <li>HR hâlâ &lt; 60 (60 sn kompresyon sonrası) → <strong>adrenalin</strong></li>
+        <li>Volüm açığı → <strong>10 mL/kg</strong> SF/RL 5–10 dk</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Dozlar</div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Adrenalin IV/IO
+          <span class="meta">0.02 mg/kg = 0.2 mL/kg (1:10000) · her 3–5 dk</span>
+        </div>
+        <div class="dose-val" id="nr-adr-iv">— <span class="sub">— mL</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Adrenalin ETT
+          <span class="meta">0.1 mg/kg = 0.1 mL/kg (1:1000) · IV gecikmeli ise tek doz</span>
+        </div>
+        <div class="dose-val mute" id="nr-adr-ett">— <span class="sub">— mL</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Volüm
+          <span class="meta">SF veya RL veya O(−) PRBC · 5–10 dakikada</span>
+        </div>
+        <div class="dose-val" id="nr-vol">— <span class="sub">mL</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">D10 hipoglisemide
+          <span class="meta">Glukoz &lt; 40 · 2 mL/kg D10 IV bolus</span>
+        </div>
+        <div class="dose-val mute" id="nr-d10">— <span class="sub">mL</span></div>
+      </div>
+
+      <div class="sub-head">Havayolu</div>
+
+      <div class="dose-row">
+        <div class="dose-name">ETT iç çap
+          <span class="meta">Kiloya göre</span>
+        </div>
+        <div class="dose-val" id="nr-ett-size">—</div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">ETT derinlik (dudak)
+          <span class="meta">≈ 6 + kg (cm)</span>
+        </div>
+        <div class="dose-val mute" id="nr-ett-depth">— <span class="sub">cm</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">SpO2 Hedefleri (Preduktal)</div>
+        <span class="card-tag">Sağ el</span>
+      </div>
+      <div class="dose-row"><div class="dose-name">1. dakika</div><div class="dose-val mute">60–65%</div></div>
+      <div class="dose-row"><div class="dose-name">2. dakika</div><div class="dose-val mute">65–70%</div></div>
+      <div class="dose-row"><div class="dose-name">3. dakika</div><div class="dose-val mute">70–75%</div></div>
+      <div class="dose-row"><div class="dose-name">4. dakika</div><div class="dose-val mute">75–80%</div></div>
+      <div class="dose-row"><div class="dose-name">5. dakika</div><div class="dose-val mute">80–85%</div></div>
+      <div class="dose-row"><div class="dose-name">10. dakika</div><div class="dose-val">85–95%</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">APGAR</div>
+      </div>
+      <div class="note">
+        1. ve 5. dk değerlendir. 5. dk &lt; 7 ise 10. dk'da tekrar. 5 kriter × 0–2 puan:<br>
+        <strong>A</strong>ppearance (renk) · <strong>P</strong>ulse (HR) · <strong>G</strong>rimace (reflex) · <strong>A</strong>ctivity (tonus) · <strong>R</strong>espiration (efor)
+      </div>
+      <div class="alert info">
+        <strong>Terapötik hipotermi:</strong> ≥36 hafta + ağır asfiksi + ensefalopati kanıtı → 33–34°C × 72 sa. İlk 6 saatte başlat. NICU sevki gerekir.
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 6. SVT ========== -->
+  <section class="panel" id="panel-svt">
+
+    <div class="card now-card">
+      <div class="card-head">
+        <div class="card-title">Hemen Yap</div>
+        <span class="card-tag">Stabil mi?</span>
+      </div>
+      <ol class="now-list">
+        <li><strong>12-lead EKG çek</strong> · ritim teyidi (dar QRS, P görünmez, sabit RR)</li>
+        <li><strong>Monitör + IV (büyük damar, AC tercih)</strong> · defibrilatör hazır</li>
+        <li>Hemodinami değerlendir: bilinç, TA, perfüzyon</li>
+        <li><strong>Stabil:</strong> vagal manevra → adenozin</li>
+        <li><strong>Stabil değil:</strong> <span style="color:var(--crit);">senkronize kardiyoversiyon</span></li>
+        <li>Adenozin başarısız → 2. doz · sonra 3. doz veya alternatif</li>
+        <li><strong>Delta dalga (WPW)</strong> görürsen: AV-nod blokeri (digoksin, verapamil) <strong>YASAK</strong></li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Stabil — İlaç</div>
+      </div>
+
+      <div class="sub-head">Vagal Manevra (önce)</div>
+
+      <div class="note">
+        <strong>İnfant:</strong> yüze buzlu ıslak bez 15–30 sn (refleks dalış). <strong>&gt;5 yaş:</strong> Valsalva (üfleme), boyun masajı tek taraflı (karotis sinüs, kardiyoloji denetiminde).
+      </div>
+
+      <div class="sub-head">Adenozin (IV hızlı puşe + flush)</div>
+
+      <div class="dose-row">
+        <div class="dose-name">1. doz
+          <span class="meta">0.1 mg/kg IV (rapid push) · max 6 mg · hemen 10 mL SF flush</span>
+        </div>
+        <div class="dose-val" id="sv-aden1">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">2. doz (1–2 dk sonra)
+          <span class="meta">0.2 mg/kg IV · max 12 mg</span>
+        </div>
+        <div class="dose-val" id="sv-aden2">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">3. doz (alternatif)
+          <span class="meta">0.3 mg/kg · max 12 mg</span>
+        </div>
+        <div class="dose-val mute" id="sv-aden3">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="sub-head">Alternatif (adenozin başarısız)</div>
+
+      <div class="dose-row">
+        <div class="dose-name">Amiodaron
+          <span class="meta">5 mg/kg IV · 20–60 dk · kardiyoloji denetimi</span>
+        </div>
+        <div class="dose-val mute" id="sv-amio">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Prokainamid
+          <span class="meta">15 mg/kg IV · 30–60 dk · QT izle</span>
+        </div>
+        <div class="dose-val mute" id="sv-pro">— <span class="sub">mg</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Stabil Değil — Elektrik</div>
+        <span class="card-tag"><span class="ribbon t4">acil</span></span>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Senkronize kardiyoversiyon
+          <span class="meta">0.5–1 J/kg ilk şok · sedasyon mümkünse (ketamin/etomidat)</span>
+        </div>
+        <div class="dose-val crit" id="sv-cv1">— <span class="sub">J ilk şok</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">2. şok
+          <span class="meta">2 J/kg</span>
+        </div>
+        <div class="dose-val warn" id="sv-cv2">— <span class="sub">J</span></div>
+      </div>
+
+      <div class="alert warn">
+        <strong>Adenozin yan etkileri</strong> (geçici 6–10 sn): kısa asistoli, göğüs ağrısı, flushing, dispne, bronkospazm (astımda dikkat). <strong>Reentry'yi kırar</strong>; otomatik atriyal taşikardiyi kırmaz.
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 7. HİPERKALEMİ ========== -->
+  <section class="panel" id="panel-hk">
+
+    <div class="card now-card">
+      <div class="card-head">
+        <div class="card-title">Hemen Yap</div>
+        <span class="card-tag">EKG önce</span>
+      </div>
+      <ol class="now-list">
+        <li><strong>EKG çek</strong> · sivri T → P kaybı → geniş QRS → sine wave</li>
+        <li><strong>Monitör</strong> · IV/IO yol · K teyit (hemolizli örnek olabilir)</li>
+        <li><strong>EKG bozuksa → Ca glukonat</strong> (membran stabilize)</li>
+        <li><strong>Glukoz + insülin</strong> · K'yi hücre içine</li>
+        <li><strong>Salbutamol nebül</strong> · ek hücre içine atma</li>
+        <li>Asidoz varsa <strong>NaHCO3</strong></li>
+        <li>İdrar çıkışı varsa <strong>furosemid</strong> · vücuttan atma</li>
+        <li>Refrakter / AKI → <strong>diyaliz</strong></li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Membran Stabilizasyonu</div>
+        <span class="card-tag"><span class="ribbon t4">EKG bozuk</span></span>
+      </div>
+
+      <div class="alert crit">
+        K değil, <strong>kalbi koru</strong>. Etki 30–60 dk. K düşürmez ama aritmi riskini azaltır.
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Ca glukonat %10
+          <span class="meta">0.5–1 mL/kg (50–100 mg/kg) · max 2 g · 10 dk · EKG monitör</span>
+        </div>
+        <div class="dose-val" id="hk-cag">— <span class="sub">mL</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Ca klorür %10 (santral)
+          <span class="meta">0.2 mL/kg (20 mg/kg) · 3× elementer Ca</span>
+        </div>
+        <div class="dose-val mute" id="hk-cac">— <span class="sub">mL</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Hücre İçine</div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Glukoz (D25 veya D10)
+          <span class="meta">0.5 g/kg · D25 2 mL/kg veya D10 5 mL/kg</span>
+        </div>
+        <div class="dose-val" id="hk-glu">— <span class="sub">g</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">İnsülin regüler
+          <span class="meta">0.1 ü/kg IV · glukoz ile birlikte · 30 dk glukoz takip</span>
+        </div>
+        <div class="dose-val" id="hk-ins">— <span class="sub">ü</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Salbutamol nebül
+          <span class="meta">&lt;25 kg → 2.5 mg · ≥25 kg → 5 mg · adjuvan</span>
+        </div>
+        <div class="dose-val mute" id="hk-sal">—</div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">NaHCO3 %8.4
+          <span class="meta">Asidoz varsa · 1–2 mEq/kg IV · 30 dk · Ca ile aynı yoldan VERME</span>
+        </div>
+        <div class="dose-val mute" id="hk-bik">— <span class="sub">mEq</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Vücuttan Atma</div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Furosemid
+          <span class="meta">1 mg/kg IV · idrar çıkışı varsa</span>
+        </div>
+        <div class="dose-val" id="hk-fur">— <span class="sub">mg</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Polistiren sülfonat (Kayexalate/Resonium)
+          <span class="meta">1 g/kg PO/PR · yavaş etki · GİS nekroz riski (özellikle YD)</span>
+        </div>
+        <div class="dose-val mute" id="hk-pol">— <span class="sub">g</span></div>
+      </div>
+
+      <div class="alert warn">
+        <strong>Diyaliz endikasyonu:</strong> refrakter K &gt; 7 + EKG değişikliği · AKI · TLS yüksek tümör yükü · oligüri/anüri.
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 8. HİPOGLİSEMİ ========== -->
+  <section class="panel" id="panel-hg">
+
+    <div class="card now-card">
+      <div class="card-head">
+        <div class="card-title">Hemen Yap</div>
+        <span class="card-tag">Glukoz hemen</span>
+      </div>
+      <ol class="now-list">
+        <li><strong>Parmak ucu glukoz</strong> teyit · venöz örnek de gönder</li>
+        <li>Bilinç açık + oral alabiliyor → <strong>oral glukoz</strong> (jel, meyve suyu, şeker)</li>
+        <li>Bilinç bozuk → <strong>IV/IO yol</strong></li>
+        <li><strong>D10 2 mL/kg IV bolus</strong> (yenidoğanda 2–5 mL/kg)</li>
+        <li>15 dk sonra glukoz <strong>tekrar</strong></li>
+        <li>Düzelmedi → 2. bolus · ardından <strong>D10 infüzyon</strong> (GIR 6–8)</li>
+        <li>IV yok → <strong>Glukagon IM</strong></li>
+        <li><strong>Etiyoloji</strong> ara: sepsis, hepatik, ilaç, metabolik, adrenal</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Acil Düzeltme</div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">D10 bolus
+          <span class="meta">2 mL/kg IV · 200 mg/kg dekstroz</span>
+        </div>
+        <div class="dose-val" id="hg-d10">— <span class="sub">mL</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">D25 bolus (büyük çocuk)
+          <span class="meta">1 mL/kg IV · küçük damar uygun değil (osmolarite)</span>
+        </div>
+        <div class="dose-val mute" id="hg-d25">— <span class="sub">mL</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Yenidoğan D10 bolus
+          <span class="meta">2–5 mL/kg · santral damardan D&gt;%12.5 verme</span>
+        </div>
+        <div class="dose-val mute" id="hg-d10-yd">— <span class="sub">mL (3 mL/kg)</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">Glukagon IM
+          <span class="meta">IV yok ise · &lt;25 kg → 0.5 mg · ≥25 kg → 1 mg</span>
+        </div>
+        <div class="dose-val mute" id="hg-glu">— <span class="sub">mg</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">İdame İnfüzyon</div>
+        <span class="card-tag">GIR</span>
+      </div>
+
+      <div class="note">
+        <strong>Hedef GIR (glucose infusion rate):</strong> normal sürdürme <span class="num">4–8 mg/kg/dk</span> · yenidoğan <span class="num">6–10</span> · refrakter hipoglisemi <span class="num">10–15</span>+.
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">D10 idame (GIR 6)
+          <span class="meta">İdame hızında D10 ≈ 3.6 mg/kg/dk · genelde yetmez</span>
+        </div>
+        <div class="dose-val" id="hg-d10-rate">— <span class="sub">mL/sa D10 (GIR 6)</span></div>
+      </div>
+
+      <div class="dose-row">
+        <div class="dose-name">D10 idame (GIR 8)
+          <span class="meta">Daha yüksek hız gerekir</span>
+        </div>
+        <div class="dose-val mute" id="hg-d10-rate8">— <span class="sub">mL/sa D10</span></div>
+      </div>
+
+      <div class="small-note">
+        Formül: GIR (mg/kg/dk) = (% dekstroz × mL/sa × 10) / (60 × kg). Hesap için yan kart kullan.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Etiyoloji</div>
+      </div>
+      <div class="note">
+        <strong>Refrakter / persistan hipoglisemi:</strong> hiperinsülinizm (kongenital, Nesidioblastozis), adrenal yetmezlik, hipopituitarizm, GH eksikliği, glikojen depo hastalıkları, yağ asidi oksidasyon defekti, organik asidemi, MCAD.<br><br>
+        <strong>Geçici / belirgin neden:</strong> sepsis, hepatik yetmezlik, oral antidiyabetik / insülin maruziyeti, alkol, salisilat, β-bloker, malnütrisyon, ketotik hipoglisemi (toddlar açlığı).
+      </div>
+      <div class="alert info">
+        Hipoglisemi anında <strong>kritik örnek</strong> al: kortizol, GH, insülin, C-peptid, β-hidroksibütirat, laktat, amonyak, idrar keton, açil-karnitin. Glukoz düzeldikten sonra alınanların tanı değeri düşer.
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">acil · cep · v0.1 · pediatri refleks</div>
+
+</main>
+
+<script>
+/* ============================================================
+   ACİL · CEP — Pediatrik acil refleks
+   ============================================================ */
+
+const KG = document.getElementById('kg');
+const NO_KG = document.getElementById('no-kg');
+
+/* tabs */
+const tabs = document.querySelectorAll('.tab');
+const panels = document.querySelectorAll('.panel');
+tabs.forEach(t => {
+  t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    panels.forEach(p => p.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+  });
+});
+
+function fmt(n, d) {
+  if (!isFinite(n)) return '—';
+  if (d !== undefined) return n.toFixed(d);
+  if (Math.abs(n) >= 100) return n.toFixed(0);
+  if (Math.abs(n) >= 10) return n.toFixed(1);
+  if (Math.abs(n) >= 1) return n.toFixed(2);
+  return n.toFixed(3);
+}
+
+function cap(val, max) {
+  return Math.min(val, max);
+}
+
+function setDose(id, value, sub) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (value === null || value === undefined || !isFinite(value)) {
+    el.innerHTML = `— ${sub ? `<span class="sub">${sub}</span>` : ''}`;
+    return;
+  }
+  el.innerHTML = `${fmt(value)} ${sub ? `<span class="sub">${sub}</span>` : ''}`;
+}
+
+function setText(id, txt) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = txt;
+}
+
+function computeAll() {
+  const kg = parseFloat(KG.value);
+  if (!isFinite(kg) || kg <= 0) {
+    NO_KG.style.display = 'block';
+    document.querySelectorAll('.dose-val').forEach(d => {
+      const sub = d.querySelector('.sub');
+      d.innerHTML = '— ' + (sub ? sub.outerHTML : '');
+    });
+    return;
+  }
+  NO_KG.style.display = 'none';
+
+  /* ====== 1. ARREST ====== */
+  // Adrenalin IV/IO: 0.01 mg/kg, max 1 mg
+  const adrIV = cap(kg * 0.01, 1);
+  const adrIV_mL = cap(kg * 0.1, 10);  // 1:10000 → 0.1 mL/kg
+  setText('ar-adr-iv', `${fmt(adrIV)} mg <span class="sub">${fmt(adrIV_mL)} mL (1:10000)</span>`);
+
+  // Adrenalin ETT: 0.1 mg/kg
+  const adrETT = cap(kg * 0.1, 2.5);
+  const adrETT_mL = cap(kg * 0.1, 2.5);  // 1:1000 → 0.1 mL/kg
+  setText('ar-adr-ett', `${fmt(adrETT)} mg <span class="sub">${fmt(adrETT_mL)} mL (1:1000)</span>`);
+
+  // Amiodaron: 5 mg/kg, max 300
+  setText('ar-amio', `${fmt(cap(kg * 5, 300))} <span class="sub">mg</span>`);
+
+  // Lidokain 1 mg/kg, max 100
+  setText('ar-lido', `${fmt(cap(kg * 1, 100))} <span class="sub">mg</span>`);
+
+  // Mg 25-50 mg/kg, max 2000
+  setText('ar-mg', `${fmt(cap(kg * 25, 2000))}–${fmt(cap(kg * 50, 2000))} <span class="sub">mg</span>`);
+
+  // Atropin: 0.02 mg/kg, min 0.1, max 0.5
+  const atro = Math.max(0.1, Math.min(kg * 0.02, 0.5));
+  setText('ar-atro', `${fmt(atro)} <span class="sub">mg</span>`);
+
+  // Defib: 2 J/kg ilk, 4 sonra
+  setText('ar-defib', `${fmt(kg * 2)} → ${fmt(kg * 4)} <span class="sub">J</span>`);
+  setText('ar-cvers', `${fmt(kg * 0.5)}–${fmt(kg * 1)} <span class="sub">J</span>`);
+
+  /* ====== 2. ANAFİLAKSİ ====== */
+  // Adrenalin IM: 0.01 mg/kg = 0.01 mL/kg (1:1000), max 0.5
+  const anAdrMg = cap(kg * 0.01, 0.5);
+  const anAdrMl = cap(kg * 0.01, 0.5);
+  setText('an-adr-im', `${fmt(anAdrMg)} mg <span class="sub">${fmt(anAdrMl)} mL (1:1000)</span>`);
+
+  // Auto-enjektör
+  setText('an-auto', kg < 25 ? `Junior 0.15 mg` : `Yetişkin 0.3 mg`);
+
+  // Adrenalin IV infüzyon: 0.1 mcg/kg/dk başlangıç
+  setText('an-adr-inf', `${fmt(kg * 0.1)}–${fmt(kg * 1)} <span class="sub">mcg/dk</span>`);
+
+  // Sıvı 20 mL/kg
+  setText('an-sivi', `${fmt(kg * 20)} <span class="sub">mL</span>`);
+
+  // Feniramin 0.5 mg/kg, max 45
+  setText('an-h1f', `${fmt(cap(kg * 0.5, 45))} <span class="sub">mg</span>`);
+  // Difenhidramin 1 mg/kg, max 50
+  setText('an-h1d', `${fmt(cap(kg * 1, 50))} <span class="sub">mg</span>`);
+  // Ranitidin 1 mg/kg, max 50
+  setText('an-h2', `${fmt(cap(kg * 1, 50))} <span class="sub">mg</span>`);
+  // Metilprednizolon 1-2 mg/kg, max 125
+  setText('an-st', `${fmt(cap(kg * 1, 125))}–${fmt(cap(kg * 2, 125))} <span class="sub">mg</span>`);
+  // Salbutamol
+  setText('an-sal', kg < 25 ? '2.5 mg nebül' : '5 mg nebül');
+  // Glukagon 0.02-0.03 mg/kg, max 1
+  setText('an-gluk', `${fmt(cap(kg * 0.02, 1))}–${fmt(cap(kg * 0.03, 1))} <span class="sub">mg</span>`);
+
+  /* ====== 3. STATUS ====== */
+  // Midazolam IM 0.2 mg/kg, max 10
+  setText('st-mid-im', `${fmt(cap(kg * 0.2, 10))} <span class="sub">mg</span>`);
+  // Midazolam IV 0.1 mg/kg, max 5
+  setText('st-mid-iv', `${fmt(cap(kg * 0.1, 5))} <span class="sub">mg</span>`);
+  // Midazolam buccal/IN 0.2 mg/kg
+  setText('st-mid-bn', `${fmt(cap(kg * 0.2, 10))} <span class="sub">mg</span>`);
+  // Diazepam IV 0.2 mg/kg, max 10
+  setText('st-diaz-iv', `${fmt(cap(kg * 0.2, 10))} <span class="sub">mg</span>`);
+  // Diazepam rektal 0.5 mg/kg, max 20
+  setText('st-diaz-r', `${fmt(cap(kg * 0.5, 20))} <span class="sub">mg</span>`);
+  // Lorazepam 0.1 mg/kg, max 4
+  setText('st-lor', `${fmt(cap(kg * 0.1, 4))} <span class="sub">mg</span>`);
+
+  // 2. ajan
+  setText('st-lev', `${fmt(cap(kg * 60, 4500))} <span class="sub">mg</span>`);
+  setText('st-fos', `${fmt(cap(kg * 20, 1500))} <span class="sub">mg PE</span>`);
+  setText('st-val', `${fmt(cap(kg * 40, 3000))} <span class="sub">mg</span>`);
+  setText('st-fen', `${fmt(cap(kg * 20, 1000))} <span class="sub">mg</span>`);
+
+  // Refrakter
+  setText('st-mid-load', `${fmt(kg * 0.2)} <span class="sub">mg</span>`);
+  setText('st-mid-inf', `${fmt(kg * 0.05)}–${fmt(kg * 2)} <span class="sub">mg/sa</span>`);
+  setText('st-thio', `${fmt(kg * 3)}–${fmt(kg * 5)} <span class="sub">mg</span>`);
+  setText('st-ket', `${fmt(kg * 1)}–${fmt(kg * 2)} <span class="sub">mg</span>`);
+
+  /* ====== 4. SEPSİS ====== */
+  setText('se-bolus', `${fmt(kg * 10)}–${fmt(kg * 20)} <span class="sub">mL</span>`);
+  setText('se-maxbolus', `${fmt(kg * 60)} <span class="sub">mL toplam</span>`);
+  setText('se-adr', `${fmt(kg * 0.05)}–${fmt(kg * 0.3)} <span class="sub">mcg/dk</span>`);
+  setText('se-nora', `${fmt(kg * 0.05)}–${fmt(kg * 1)} <span class="sub">mcg/dk</span>`);
+  setText('se-hct', `${fmt(cap(kg * 2, 100))} <span class="sub">mg</span>`);
+
+  // Antibiyotik dozları
+  setText('se-cefta', `${fmt(cap(kg * 100, 4000))} <span class="sub">mg/gün</span>`);
+  setText('se-vanc', `${fmt(kg * 15)} <span class="sub">mg/doz × q6h</span>`);
+  setText('se-mero', `${fmt(kg * 40)} <span class="sub">mg/doz × q8h</span>`);
+  setText('se-acy', `${fmt(kg * 20)} <span class="sub">mg/doz × q8h</span>`);
+
+  /* ====== 5. NRP ====== */
+  // Adrenalin IV: 0.02 mg/kg = 0.2 mL/kg (1:10000)
+  setText('nr-adr-iv', `${fmt(kg * 0.02)} mg <span class="sub">${fmt(kg * 0.2)} mL</span>`);
+  // ETT: 0.1 mg/kg = 0.1 mL/kg (1:1000)
+  setText('nr-adr-ett', `${fmt(kg * 0.1)} mg <span class="sub">${fmt(kg * 0.1)} mL</span>`);
+  // Volüm 10 mL/kg
+  setText('nr-vol', `${fmt(kg * 10)} <span class="sub">mL SF/RL</span>`);
+  // D10 hipoglisemide 2 mL/kg
+  setText('nr-d10', `${fmt(kg * 2)} <span class="sub">mL D10</span>`);
+
+  // ETT boy
+  let ettSize;
+  if (kg < 1) ettSize = '2.5';
+  else if (kg < 2) ettSize = '3.0';
+  else if (kg < 3) ettSize = '3.5';
+  else ettSize = '3.5–4.0';
+  setText('nr-ett-size', `${ettSize} <span class="sub">iç çap (mm)</span>`);
+
+  // ETT derinlik: 6 + kg cm
+  const ettDepth = 6 + kg;
+  setText('nr-ett-depth', `${fmt(ettDepth)} <span class="sub">cm dudak hizası</span>`);
+
+  /* ====== 6. SVT ====== */
+  // Adenozin 0.1 mg/kg max 6
+  setText('sv-aden1', `${fmt(cap(kg * 0.1, 6))} <span class="sub">mg</span>`);
+  // 2. doz 0.2 max 12
+  setText('sv-aden2', `${fmt(cap(kg * 0.2, 12))} <span class="sub">mg</span>`);
+  // 3. doz 0.3 max 12
+  setText('sv-aden3', `${fmt(cap(kg * 0.3, 12))} <span class="sub">mg</span>`);
+  // Amiodaron 5 mg/kg
+  setText('sv-amio', `${fmt(cap(kg * 5, 300))} <span class="sub">mg</span>`);
+  // Prokainamid 15 mg/kg
+  setText('sv-pro', `${fmt(cap(kg * 15, 1000))} <span class="sub">mg</span>`);
+  // Kardiyoversiyon
+  setText('sv-cv1', `${fmt(kg * 0.5)}–${fmt(kg * 1)} <span class="sub">J</span>`);
+  setText('sv-cv2', `${fmt(kg * 2)} <span class="sub">J</span>`);
+
+  /* ====== 7. HİPERKALEMİ ====== */
+  // Ca glukonat 0.5-1 mL/kg, max 20 mL (2 g)
+  setText('hk-cag', `${fmt(cap(kg * 0.5, 20))}–${fmt(cap(kg * 1, 20))} <span class="sub">mL %10</span>`);
+  // Ca klorür 0.2 mL/kg, max 10 mL
+  setText('hk-cac', `${fmt(cap(kg * 0.2, 10))} <span class="sub">mL %10</span>`);
+
+  // Glukoz 0.5 g/kg
+  setText('hk-glu', `${fmt(kg * 0.5)} <span class="sub">g (D25 ${fmt(kg * 2)} mL veya D10 ${fmt(kg * 5)} mL)</span>`);
+  // İnsülin 0.1 ü/kg
+  setText('hk-ins', `${fmt(kg * 0.1)} <span class="sub">ü regüler IV</span>`);
+  // Salbutamol
+  setText('hk-sal', kg < 25 ? '2.5 mg nebül' : '5 mg nebül');
+  // NaHCO3 1-2 mEq/kg
+  setText('hk-bik', `${fmt(kg * 1)}–${fmt(kg * 2)} <span class="sub">mEq</span>`);
+  // Furosemid 1 mg/kg
+  setText('hk-fur', `${fmt(kg * 1)} <span class="sub">mg IV</span>`);
+  // Polistiren 1 g/kg
+  setText('hk-pol', `${fmt(kg * 1)} <span class="sub">g PO/PR</span>`);
+
+  /* ====== 8. HİPOGLİSEMİ ====== */
+  // D10 2 mL/kg
+  setText('hg-d10', `${fmt(kg * 2)} <span class="sub">mL</span>`);
+  // D25 1 mL/kg
+  setText('hg-d25', `${fmt(kg * 1)} <span class="sub">mL</span>`);
+  // YD D10 3 mL/kg (orta)
+  setText('hg-d10-yd', `${fmt(kg * 2)}–${fmt(kg * 5)} <span class="sub">mL</span>`);
+  // Glukagon
+  setText('hg-glu', kg < 25 ? '0.5 mg IM' : '1 mg IM');
+
+  // GIR formülü: GIR = (% × mL/sa) / (6 × kg)
+  // GIR 6 için: 6 × 6 × kg / % = 36 × kg / 10 = 3.6 × kg mL/sa
+  const d10_gir6 = (6 * 6 * kg) / 10;
+  const d10_gir8 = (6 * 8 * kg) / 10;
+  setText('hg-d10-rate', `${fmt(d10_gir6)} <span class="sub">mL/sa D10</span>`);
+  setText('hg-d10-rate8', `${fmt(d10_gir8)} <span class="sub">mL/sa D10</span>`);
+}
+
+KG.addEventListener('input', computeAll);
+
+function resetAll() {
+  KG.value = '';
+  computeAll();
+}
+
+/* init */
+computeAll();
+</script>
+
+</body>
+</html>
